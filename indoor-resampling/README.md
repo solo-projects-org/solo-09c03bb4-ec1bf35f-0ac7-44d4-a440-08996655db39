@@ -121,7 +121,7 @@ docker compose up --build
 ## 测试
 
 ```bash
-./scripts/run_tests.sh           # 98 个测试
+./scripts/run_tests.sh           # 138 个测试（98 个原有 + 40 个流式解码）
 ```
 
 - 与一份**独立的 float64 参考实现**（枚举全部切换边界做穷举分段）随机
@@ -129,16 +129,102 @@ docker compose up --build
 - 20 万次蒙特卡洛仿真校验无条件/条件未抽中概率；
 - 平移不变性在十进制字符串层面断言端点与概率**逐位相等**；
 - 半开区间边界归属、未知前缀 ID、`NaN/Infinity`、布尔值、超长前缀等
-  边界与校验测试。
+  边界与校验测试；
+- `tests/test_streaming.py` 覆盖流式改造：6 个仓内样例的**每个字节切点**
+  两切块与逐字节发送、含 UTF-8 多字节/`\u` 代理对/长数字/转义的刁钻帧
+  300 组随机切分、ASGI 分块端点与整块响应逐字段相等、顶层 `}` 后正文未
+  结束时挂起等待、大帧挂起期间小帧并发完成、尾随第二值与中途语法错误 422。
+
+## 大帧流式接收与内存对比
+
+定位站上传 5 万粒子帧时，旧实现经 FastAPI/Starlette 先 `Request.body()`
+把整份 JSON 正文拼成一个 `bytes`，再 `Request.json()` 用 `json.loads` 建出
+完整对象树；这两份副本在 Pydantic 校验与 `analyze` 期间都仍被 `Request`
+持有，接收/解码峰值 RSS 随帧大小抬高。
+
+新版新增 `app/streaming.py`（仅标准库）的 schema 感知增量解析器，端点改为
+直接迭代 `request.stream()`：
+
+- 每个 ASGI 块即时解析，**不保留整份正文、不建通用 JSON 树**，三个粒子数组
+  以原生类型直接累积；
+- 跨块状态机保证**任意分块与整块结果完全一致**，切点可落在 UTF-8 多字节
+  字符、`\uXXXX`（含代理对合并）、JSON 数字或 `true/false/null` 中间；
+- 字段顺序任意；重复键按 JSON 语义取最后值；
+- 顶层右花括号到达后只允许空白，**正文传完且整帧校验通过后才返回核查结果**；
+  尾随第二个 JSON 值或垃圾字节返回 422；语法错误在出错字节确定时即抛出，
+  上传方在发送途中就能收到 422；
+- 大帧送到顶层 `}` 后若正文尚未结束（如 chunked 终止块未发），处理协程
+  挂在 `receive()` 上等块，事件循环照常处理小帧请求；
+- 服务端不保存任何请求级会话状态，断线后整帧重传可正常核查。
+
+请求/响应的字段、HTTP 状态码与 `{"detail": ...}` 错误形状保持不变；5 万帧
+上原版与新版的成功响应逐字段一致（对比脚本自动断言）。
+
+### 实测方法与结果
+
+`scripts/bench_compare.py`（仅用标准库驱动；服务端依赖 `vendor/`）：
+
+```bash
+python3 scripts/bench_compare.py gen-frame     # 生成 bench_data/frame_50k.json
+python3 scripts/bench_compare.py compare --runs 5
+python3 scripts/bench_compare.py verify --url http://127.0.0.1:8000
+```
+
+`compare` 从 `git HEAD` 物化**原版**快照到 `.benchrun/original-src/`，与当前
+**新版**用同一解释器、同一 `vendor/`（与 Dockerfile 相同的 cp311 manylinux
+wheel）分别启动；两边先跑 6 个仓内小样 + 5 万帧预热，再各测 5 次 16 KiB
+分块的 5 万帧。驱动以约 200 µs 间隔采样 `/proc/<server_pid>/statm`，RSS
+窗口为「首个 body 字节发送 → 服务端 `scripts/bench_server.py` 写入的
+`analyze` 入口标记」（`CLOCK_MONOTONIC` 跨进程同时钟），同时记录末块发送到
+首响应字节/响应完成的耗时。机器：8 CPU / 15 GiB，Linux x86_64，
+Python 3.11.2。完整逐次数据见 `bench_results/metrics.json` 与
+`bench_results/benchmark_report.md`。
+
+| 变体 | 窗口峰值 RSS 中位 (KB) | 窗口峰值 min/max (KB) | RSS@analyze 中位 (KB) | 末块→首字节 中位 (ms) |
+|---|---:|---:|---:|---:|
+| 原版（git HEAD 整帧缓冲） | **75 512**（≈73.7 MiB） | 71 676 / 76 552 | 68 140 | 2 802 |
+| 新版（流式增量解码） | **60 896**（≈59.5 MiB） | 59 512 / 61 932 | 60 896 | 2 984 |
+
+**新版窗口峰值 RSS 中位数比原版低约 19%（约 14.6 MB），且 5 次测量中新版
+最大值（61 932 KB）仍低于原版最小值（71 676 KB）。** 末块→响应耗时两者同
+量级（耗时主体是 5 万粒子的 60 位 Decimal 归一化/`exp`，约 2–4 s，随共享
+主机负载波动）；新版用标准库字节状态机替代 C 级 `json.loads`，解码 CPU
+约 0.4–0.5 s（整块口径实测 446 ms vs `json.loads` 18 ms），已用批量字符串
+扫描把热点从逐字节降到 C 级正则扫描。RSS 窗口的采样样本数新版远多于原版
+（解码窗口更长、增长更平滑），峰值捕捉充分。
+
+`verify` 子命令对任意在跑的服务执行 63 项关键请求核对（6 个小样 × 整块/
+6 种固定块长/随机切点、UTF-8 与数字中间切分、字段换序、4 类尾随值 422、
+纯空白尾随 200、首块 `{,` 即时 422、chunked 大帧停在顶层 `}` 期间小帧先
+查完、终止块后大帧 200、两次 abort 后整帧重传），本次实测 **63/63 通过**。
+
+> 环境说明：本次交付沙箱内没有 Docker 守护进程，且当前用户无 root、无
+> 用户命名空间权限（`unshare -Urm` 被拒），无法在此实际执行
+> `docker compose up`。已用与镜像同一的 Python 3.11 运行时和 `vendor/`
+> cp311 wheel 以容器等价方式（`PYTHONPATH=vendor python -m uvicorn
+> app.main:app`）启动服务完成全部实测；`docker-compose.yml` 与 Dockerfile
+> 已做 YAML/路径/产物校验。在具备 Docker 的机器上 `docker compose up --build`
+> 后，可用 `python3 scripts/bench_compare.py verify --url
+> http://127.0.0.1:8000` 直接核对 Compose 服务。
 
 ## 目录
 
 ```
-app/            FastAPI 应用与 Decimal 核心算法
-vendor/         镜像内运行时依赖（离线构建）
-examples/       6 个演示请求
-scripts/        启动/演示/测试脚本
-tests/          pytest 测试（对拍参考实现 + 蒙特卡洛）
-docs/           演示实测输出
+app/
+  main.py            FastAPI 应用；/check 改为流式入口，请求/响应契约不变
+  streaming.py       增量、分块安全的 schema 感知 JSON 解析器（仅标准库）
+  resampling.py      Decimal 精确核查核心（未改动）
+vendor/              镜像内运行时依赖（离线构建，cp311 manylinux wheel）
+examples/            6 个演示请求
+scripts/
+  run_demo.sh        跑完整演示序列
+  run_local.sh       本机 uvicorn 启动（用 vendor）
+  run_tests.sh       pytest
+  bench_compare.py   5 万帧生成 + 原版/新版 RSS/延迟对比 + 63 项 live 核对
+  bench_server.py    对比用带 analyze 起点 RSS 标记的服务启动器
+tests/               98 个原有测试 + 40 个流式解码测试（共 138）
+bench_data/          生成的 5 万粒子帧 frame_50k.json
+bench_results/       benchmark_report.md / metrics.json 实测产物
+docs/                演示实测输出
 Dockerfile, docker-compose.yml, requirements*.txt
 ```

@@ -1,4 +1,4 @@
-# Dev-only dependency tree and caches must never enter the image.
+# Dev-only dependency trees and caches must never enter the image.
 .pylibs
 **/__pycache__
 *.pyc
@@ -10,3 +10,9 @@ docs
 .gitignore
 Dockerfile
 docker-compose.yml
+
+# Benchmark harness artifacts and local work directories.
+.benchrun
+bench_data
+bench_results
+*.log

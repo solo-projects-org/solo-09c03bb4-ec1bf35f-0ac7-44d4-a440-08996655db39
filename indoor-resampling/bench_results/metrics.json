@@ -1,0 +1,586 @@
+{
+  "environment": {
+    "generated_at": "2026-12-09T00:31:14+0000",
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.36",
+    "machine": "x86_64",
+    "python_driver": "3.11.2",
+    "python_server": "/usr/bin/python3",
+    "cpu_count": 8,
+    "mem_total_gb": 15.46,
+    "frame_file": "bench_data/frame_50k.json",
+    "frame_particles": 50000,
+    "frame_bytes": 1887421,
+    "frame_sha256": "e00e57f2cb9ca12f46be283b13aa5b70351f1f4e68631f6cb6cc68d304f04cca",
+    "chunk_size_bytes": 16384,
+    "runs": 5,
+    "dependency_pins": [
+      "# Pinned runtime dependencies, pre-installed into ./vendor for offline image",
+      "# builds. Re-vendor with:",
+      "#   python -m pip install --target vendor -r requirements.txt",
+      "fastapi==0.165.2",
+      "uvicorn[standard]==0.56.0"
+    ]
+  },
+  "metrics": {
+    "original": [
+      {
+        "run": 0,
+        "variant": "original",
+        "status": 200,
+        "peak_rss_window_kb": 71676,
+        "rss_at_analyze_start_kb": 64364,
+        "samples_in_window": 177,
+        "last_chunk_to_first_byte_ms": 4025.156,
+        "last_chunk_to_response_end_ms": 4025.198,
+        "send_duration_ms": 1.638,
+        "request_total_ms": 4026.836
+      },
+      {
+        "run": 1,
+        "variant": "original",
+        "status": 200,
+        "peak_rss_window_kb": 73640,
+        "rss_at_analyze_start_kb": 66308,
+        "samples_in_window": 295,
+        "last_chunk_to_first_byte_ms": 3186.467,
+        "last_chunk_to_response_end_ms": 3186.497,
+        "send_duration_ms": 2.425,
+        "request_total_ms": 3188.922
+      },
+      {
+        "run": 2,
+        "variant": "original",
+        "status": 200,
+        "peak_rss_window_kb": 75512,
+        "rss_at_analyze_start_kb": 68140,
+        "samples_in_window": 152,
+        "last_chunk_to_first_byte_ms": 2462.781,
+        "last_chunk_to_response_end_ms": 2462.811,
+        "send_duration_ms": 1.281,
+        "request_total_ms": 2464.092
+      },
+      {
+        "run": 3,
+        "variant": "original",
+        "status": 200,
+        "peak_rss_window_kb": 75540,
+        "rss_at_analyze_start_kb": 68168,
+        "samples_in_window": 134,
+        "last_chunk_to_first_byte_ms": 2802.293,
+        "last_chunk_to_response_end_ms": 2802.388,
+        "send_duration_ms": 1.22,
+        "request_total_ms": 2803.608
+      },
+      {
+        "run": 4,
+        "variant": "original",
+        "status": 200,
+        "peak_rss_window_kb": 76552,
+        "rss_at_analyze_start_kb": 69180,
+        "samples_in_window": 195,
+        "last_chunk_to_first_byte_ms": 2442.034,
+        "last_chunk_to_response_end_ms": 2442.049,
+        "send_duration_ms": 1.464,
+        "request_total_ms": 2443.513
+      }
+    ],
+    "new": [
+      {
+        "run": 0,
+        "variant": "new",
+        "status": 200,
+        "peak_rss_window_kb": 59576,
+        "rss_at_analyze_start_kb": 59576,
+        "samples_in_window": 2783,
+        "last_chunk_to_first_byte_ms": 3885.659,
+        "last_chunk_to_response_end_ms": 3885.696,
+        "send_duration_ms": 26.128,
+        "request_total_ms": 3911.824
+      },
+      {
+        "run": 1,
+        "variant": "new",
+        "status": 200,
+        "peak_rss_window_kb": 59512,
+        "rss_at_analyze_start_kb": 59508,
+        "samples_in_window": 2176,
+        "last_chunk_to_first_byte_ms": 3384.802,
+        "last_chunk_to_response_end_ms": 3384.84,
+        "send_duration_ms": 22.477,
+        "request_total_ms": 3407.317
+      },
+      {
+        "run": 2,
+        "variant": "new",
+        "status": 200,
+        "peak_rss_window_kb": 61172,
+        "rss_at_analyze_start_kb": 61172,
+        "samples_in_window": 1951,
+        "last_chunk_to_first_byte_ms": 2922.996,
+        "last_chunk_to_response_end_ms": 2923.025,
+        "send_duration_ms": 16.996,
+        "request_total_ms": 2940.021
+      },
+      {
+        "run": 3,
+        "variant": "new",
+        "status": 200,
+        "peak_rss_window_kb": 60896,
+        "rss_at_analyze_start_kb": 60896,
+        "samples_in_window": 1839,
+        "last_chunk_to_first_byte_ms": 2928.825,
+        "last_chunk_to_response_end_ms": 2928.856,
+        "send_duration_ms": 23.5,
+        "request_total_ms": 2952.355
+      },
+      {
+        "run": 4,
+        "variant": "new",
+        "status": 200,
+        "peak_rss_window_kb": 61932,
+        "rss_at_analyze_start_kb": 61932,
+        "samples_in_window": 1942,
+        "last_chunk_to_first_byte_ms": 2983.971,
+        "last_chunk_to_response_end_ms": 2983.999,
+        "send_duration_ms": 12.422,
+        "request_total_ms": 2996.42
+      }
+    ]
+  },
+  "aggregate": {
+    "original": {
+      "peak_rss_window_kb": {
+        "median": 75512,
+        "mean": 74584,
+        "min": 71676,
+        "max": 76552
+      },
+      "rss_at_analyze_start_kb": {
+        "median": 68140,
+        "mean": 67232,
+        "min": 64364,
+        "max": 69180
+      },
+      "last_chunk_to_first_byte_ms": {
+        "median": 2802.29,
+        "mean": 2983.75,
+        "min": 2442.03,
+        "max": 4025.16
+      },
+      "last_chunk_to_response_end_ms": {
+        "median": 2802.39,
+        "mean": 2983.79,
+        "min": 2442.05,
+        "max": 4025.2
+      }
+    },
+    "new": {
+      "peak_rss_window_kb": {
+        "median": 60896,
+        "mean": 60617.6,
+        "min": 59512,
+        "max": 61932
+      },
+      "rss_at_analyze_start_kb": {
+        "median": 60896,
+        "mean": 60616.8,
+        "min": 59508,
+        "max": 61932
+      },
+      "last_chunk_to_first_byte_ms": {
+        "median": 2983.97,
+        "mean": 3221.25,
+        "min": 2923.0,
+        "max": 3885.66
+      },
+      "last_chunk_to_response_end_ms": {
+        "median": 2984.0,
+        "mean": 3221.28,
+        "min": 2923.03,
+        "max": 3885.7
+      }
+    }
+  },
+  "rss_pass": true,
+  "verify": [
+    {
+      "name": "health",
+      "ok": true,
+      "detail": "{'status': 'ok'}",
+      "elapsed_ms": 0.735574
+    },
+    {
+      "name": "sample/1_equal_weight_no_prefix.json/whole",
+      "ok": true,
+      "detail": "HTTP 200, 237 bytes",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/1_equal_weight_no_prefix.json/chunk-size-1",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.5 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/1_equal_weight_no_prefix.json/chunk-size-2",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.3 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/1_equal_weight_no_prefix.json/chunk-size-3",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 3.4 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/1_equal_weight_no_prefix.json/chunk-size-7",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.9 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/1_equal_weight_no_prefix.json/chunk-size-64",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.8 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/1_equal_weight_no_prefix.json/chunk-size-4096",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.7 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/1_equal_weight_no_prefix.json/random-cuts",
+      "ok": true,
+      "detail": "cuts=[38, 73, 84, 99, 168, 179, 194, 196]",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/2_one_draw_reported_p0.json/whole",
+      "ok": true,
+      "detail": "HTTP 200, 241 bytes",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/2_one_draw_reported_p0.json/chunk-size-1",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.4 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/2_one_draw_reported_p0.json/chunk-size-2",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.4 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/2_one_draw_reported_p0.json/chunk-size-3",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.4 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/2_one_draw_reported_p0.json/chunk-size-7",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.6 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/2_one_draw_reported_p0.json/chunk-size-64",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.5 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/2_one_draw_reported_p0.json/chunk-size-4096",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.7 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/2_one_draw_reported_p0.json/random-cuts",
+      "ok": true,
+      "detail": "cuts=[23, 84, 98, 100, 147, 152, 154, 157]",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/3_one_draw_reported_p1.json/whole",
+      "ok": true,
+      "detail": "HTTP 200, 241 bytes",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/3_one_draw_reported_p1.json/chunk-size-1",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.1 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/3_one_draw_reported_p1.json/chunk-size-2",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 4.1 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/3_one_draw_reported_p1.json/chunk-size-3",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 4.8 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/3_one_draw_reported_p1.json/chunk-size-7",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.4 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/3_one_draw_reported_p1.json/chunk-size-64",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.3 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/3_one_draw_reported_p1.json/chunk-size-4096",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.4 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/3_one_draw_reported_p1.json/random-cuts",
+      "ok": true,
+      "detail": "cuts=[23, 84, 98, 100, 147, 152, 154, 157]",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/4_prefix_conflict.json/whole",
+      "ok": true,
+      "detail": "HTTP 200, 247 bytes",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/4_prefix_conflict.json/chunk-size-1",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.9 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/4_prefix_conflict.json/chunk-size-2",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.2 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/4_prefix_conflict.json/chunk-size-3",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.3 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/4_prefix_conflict.json/chunk-size-7",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.1 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/4_prefix_conflict.json/chunk-size-64",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.4 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/4_prefix_conflict.json/chunk-size-4096",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.9 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/4_prefix_conflict.json/random-cuts",
+      "ok": true,
+      "detail": "cuts=[19, 70, 102, 104, 111, 148, 156, 167]",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/5_shift_plus_1000.json/whole",
+      "ok": true,
+      "detail": "HTTP 200, 265 bytes",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/5_shift_plus_1000.json/chunk-size-1",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.5 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/5_shift_plus_1000.json/chunk-size-2",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.5 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/5_shift_plus_1000.json/chunk-size-3",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.7 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/5_shift_plus_1000.json/chunk-size-7",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.5 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/5_shift_plus_1000.json/chunk-size-64",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.6 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/5_shift_plus_1000.json/chunk-size-4096",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.6 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/5_shift_plus_1000.json/random-cuts",
+      "ok": true,
+      "detail": "cuts=[25, 85, 87, 110, 136, 149, 159, 171]",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/6_shift_minus_1000.json/whole",
+      "ok": true,
+      "detail": "HTTP 200, 273 bytes",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/6_shift_minus_1000.json/chunk-size-1",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.3 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/6_shift_minus_1000.json/chunk-size-2",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 1.9 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/6_shift_minus_1000.json/chunk-size-3",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.0 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/6_shift_minus_1000.json/chunk-size-7",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.4 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/6_shift_minus_1000.json/chunk-size-64",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.1 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/6_shift_minus_1000.json/chunk-size-4096",
+      "ok": true,
+      "detail": "HTTP 200, last-chunk->first-byte 2.2 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "sample/6_shift_minus_1000.json/random-cuts",
+      "ok": true,
+      "detail": "cuts=[13, 44, 71, 104, 132, 158, 162, 177]",
+      "elapsed_ms": null
+    },
+    {
+      "name": "tricky/whole",
+      "ok": true,
+      "detail": "HTTP 200",
+      "elapsed_ms": null
+    },
+    {
+      "name": "tricky/splits-inside-utf8-and-number",
+      "ok": true,
+      "detail": "24 cuts, HTTP 200",
+      "elapsed_ms": null
+    },
+    {
+      "name": "field-order/reordered",
+      "ok": true,
+      "detail": "HTTP 200",
+      "elapsed_ms": null
+    },
+    {
+      "name": "trailing/second-object-422",
+      "ok": true,
+      "detail": "HTTP 422, detail={'detail': 'invalid JSON request at byte 238: unexpected trailing content after the top-level JSON object (only whitespace is allowed)'}",
+      "elapsed_ms": null
+    },
+    {
+      "name": "trailing/second-number-422",
+      "ok": true,
+      "detail": "HTTP 422, detail={'detail': 'invalid JSON request at byte 239: unexpected trailing content after the top-level JSON object (only whitespace is allowed)'}",
+      "elapsed_ms": null
+    },
+    {
+      "name": "trailing/second-string-422",
+      "ok": true,
+      "detail": "HTTP 422, detail={'detail': 'invalid JSON request at byte 239: unexpected trailing content after the top-level JSON object (only whitespace is allowed)'}",
+      "elapsed_ms": null
+    },
+    {
+      "name": "trailing/second-literal-422",
+      "ok": true,
+      "detail": "HTTP 422, detail={'detail': 'invalid JSON request at byte 239: unexpected trailing content after the top-level JSON object (only whitespace is allowed)'}",
+      "elapsed_ms": null
+    },
+    {
+      "name": "trailing/whitespace-only-200",
+      "ok": true,
+      "detail": "HTTP 200",
+      "elapsed_ms": null
+    },
+    {
+      "name": "early-syntax/422-while-uploading",
+      "ok": true,
+      "detail": "HTTP 422 in 1 ms before the rest was sent; body=b'{\"detail\":\"invalid JSON request at byte 2: expected an object key string or \\'}\\'\"}'",
+      "elapsed_ms": 0.573937
+    },
+    {
+      "name": "large-50k/chunked-equivalence",
+      "ok": true,
+      "detail": "1887421 bytes, HTTP 200",
+      "elapsed_ms": null
+    },
+    {
+      "name": "concurrency/small-frame-during-big-pause",
+      "ok": true,
+      "detail": "small sample-2 HTTP 200 in 3 ms (conditional miss=1.0)",
+      "elapsed_ms": 2.539781
+    },
+    {
+      "name": "concurrency/big-frame-after-terminator",
+      "ok": true,
+      "detail": "big HTTP 200, last-chunk->response 0 ms",
+      "elapsed_ms": null
+    },
+    {
+      "name": "reconnect/retransmit-attempt-1",
+      "ok": true,
+      "detail": "HTTP 200",
+      "elapsed_ms": null
+    },
+    {
+      "name": "reconnect/retransmit-attempt-2",
+      "ok": true,
+      "detail": "HTTP 200",
+      "elapsed_ms": null
+    }
+  ],
+  "verify_passed": true
+}

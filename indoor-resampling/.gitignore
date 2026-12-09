@@ -4,3 +4,7 @@
 *.pyc
 .pytest_cache/
 .DS_Store
+
+# Benchmark harness local work directory (original snapshot, server logs, markers).
+.benchrun/
+*.log

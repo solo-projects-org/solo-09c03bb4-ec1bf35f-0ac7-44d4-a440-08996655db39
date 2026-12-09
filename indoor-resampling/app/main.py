@@ -1,23 +1,34 @@
-"""FastAPI application exposing the systematic-resampling audit endpoint."""
+"""FastAPI application exposing the systematic-resampling audit endpoint.
+
+The ``POST /api/resampling/check`` handler decodes the request body through
+:mod:`app.streaming`, a chunk-incremental JSON parser that never retains the
+whole body or a generic JSON tree.  The wire contract (request fields,
+response fields, 422 validation errors) is unchanged from the buffered
+implementation; field order and arbitrary TCP chunk boundaries are tolerated.
+"""
 
 from __future__ import annotations
 
 from decimal import Decimal
 from typing import Optional, Union
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from starlette.requests import ClientDisconnect
 
 from .resampling import InvalidInput, analyze
+from .streaming import CheckFrameParser, FrameParseError
 
 app = FastAPI(
     title="Systematic Resampling Audit API",
-    version="1.0.0",
+    version="1.1.0",
     description=(
         "Audit one round of systematic resampling: replay an observed parent "
         "particle prefix, return the full feasible interval of the uniform "
-        "offset u, and the probability that a queried corridor is never drawn."
+        "offset u, and the probability that a queried corridor is never drawn. "
+        "The check endpoint streams and incrementally decodes the request body "
+        "so large (e.g. 50k-particle) frames keep a small receive/decode RSS."
     ),
 )
 
@@ -83,13 +94,64 @@ async def _invalid_input_handler(_request, exc: InvalidInput):
     return JSONResponse(status_code=422, content={"detail": str(exc)})
 
 
+@app.exception_handler(FrameParseError)
+async def _frame_parse_error_handler(_request, exc: FrameParseError):
+    # Determinate JSON grammar/framing errors are reported as 422 even when
+    # the upload is still in flight (the parser raises mid-chunk).
+    return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+
 @app.get("/health")
 async def health():
     return {"status": "ok"}
 
 
-@app.post("/api/resampling/check", response_model=CheckResponse)
-async def check(req: CheckRequest):
+# The endpoint takes the raw ASGI request itself (no Pydantic body parameter,
+# which would make FastAPI/Starlette buffer the entire body first).  The
+# request schema is still advertised in /docs via openapi_extra.
+_CHECK_BODY_SCHEMA = CheckRequest.model_json_schema()
+
+
+@app.post(
+    "/api/resampling/check",
+    response_model=CheckResponse,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {"application/json": {"schema": _CHECK_BODY_SCHEMA}},
+        }
+    },
+)
+async def check(request: Request):
+    parser = CheckFrameParser()
+    try:
+        # Chunks are handed to the parser as they arrive; the endpoint awaits
+        # the network between chunks, so other requests (e.g. a small frame)
+        # are served while a large upload is still being received.
+        async for chunk in request.stream():
+            parser.feed(chunk)
+        data = parser.finish()
+    except FrameParseError:
+        raise
+    except ClientDisconnect as exc:
+        raise InvalidInput(
+            "connection closed before the request body was complete"
+        ) from exc
+
+    parser.close()
+
+    try:
+        req = CheckRequest.model_validate(data)
+    except ValidationError as exc:
+        # Same 422 status class as the buffered/Pydantic path; the detailed
+        # validator text is returned in the standard {"detail": ...} body.
+        raise InvalidInput(f"request validation failed: {exc}") from exc
+    finally:
+        # The parser's accumulator lists are no longer needed once the model
+        # has been built; drop the raw dict references before the (Decimal
+        # heavy) analysis so the receive/decode RSS window stays small.
+        del data
+
     result = analyze(
         particle_ids=req.particle_ids,
         corridors=req.corridors,
@@ -99,6 +161,11 @@ async def check(req: CheckRequest):
         prefix=list(req.observed_parent_prefix),
     )
 
+    return build_check_payload(result)
+
+
+def build_check_payload(result) -> dict:
+    """Build the exact response dict produced by the original handler."""
     payload: dict = {
         "replayable": result.replayable,
         "target_corridor": result.target_corridor,
